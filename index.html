@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17120F">
+<meta property="og:title" content="阿文写歌给你听 · 专属录歌页">
+<meta property="og:description" content="戴上耳机，跟着伴奏唱，录完直接下载 MP3 / WAV">
+<meta property="og:type" content="website">
+<title>阿文写歌给你听 · 专属录歌页</title>
+<style>
+  :root{
+    /* 配色取自录音棚：磁带壳 / VU表黄铜 / 录音灯赤红 / 歌词纸米白 */
+    --ink:#17120F;        /* 磁带壳暖黑 */
+    --panel:#211917;      /* 面板 */
+    --panel-2:#2A211D;    /* 悬浮面 */
+    --line:#3A2E29;       /* 分隔线 */
+    --brass:#E9B949;      /* VU 表黄铜（主色） */
+    --ember:#E5472C;      /* 录音指示灯 */
+    --cream:#F7F1E6;      /* 歌词纸米白 */
+    --sub:#A6968C;        /* 暖灰 */
+    --moss:#7FB069;       /* 完成绿 */
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --num:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--sans);color:var(--cream);
+    background:
+      radial-gradient(900px 420px at 50% -160px,#2E221A 0%,rgba(46,34,26,0) 70%),
+      var(--ink);
+    min-height:100vh;
+    padding:38px 16px calc(56px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  button,select,input,a{touch-action:manipulation}
+
+  /* ============ 品牌头部 ============ */
+  header{text-align:center;margin-bottom:26px}
+  .eyebrow{
+    font-size:11px;letter-spacing:.42em;color:var(--brass);
+    text-transform:uppercase;margin-bottom:14px;
+  }
+  .eyebrow::before,.eyebrow::after{content:"·";margin:0 8px;color:var(--sub)}
+  h1{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(30px,7vw,46px);letter-spacing:.08em;line-height:1.25;
+    color:var(--cream);
+  }
+  h1 em{font-style:normal;color:var(--brass)}
+  .sub{margin-top:12px;font-size:14.5px;color:var(--sub);letter-spacing:.04em}
+
+  /* 签名声波：麦克风开启后跟着声音跳动 */
+  .wave{
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    height:52px;margin:20px auto 0;max-width:420px;
+  }
+  .wave i{
+    display:block;width:3px;height:6px;border-radius:2px;
+    background:var(--brass);opacity:.75;
+    transition:height .08s linear;
+  }
+  .wave.off i{opacity:.28}
+
+  /* ============ 流程条 ============ */
+  .flow{display:flex;justify-content:center;gap:7px;margin:26px 0 22px;flex-wrap:wrap}
+  .flow span{
+    font-size:12px;color:var(--sub);background:var(--panel);
+    border:1px solid var(--line);border-radius:999px;padding:6px 14px;letter-spacing:.06em;
+  }
+  .flow span b{font-family:var(--num);font-weight:400;color:var(--brass);margin-right:5px}
+  .flow span.on{color:var(--ink);background:var(--brass);border-color:var(--brass);font-weight:600}
+  .flow span.on b{color:var(--ink)}
+  .flow span.done{color:var(--ink);background:var(--moss);border-color:var(--moss);font-weight:600}
+  .flow span.done b{color:var(--ink)}
+
+  /* ============ 卡片 ============ */
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:24px;margin-bottom:16px;box-shadow:0 8px 28px rgba(0,0,0,.28);
+  }
+  .step{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+  .step .num{
+    font-family:var(--num);font-size:13px;letter-spacing:.05em;
+    color:var(--ink);background:var(--brass);border-radius:6px;
+    padding:3px 8px;font-weight:700;flex:none;
+  }
+  .step h2{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.06em}
+  .step .badge{
+    margin-left:auto;font-size:12px;padding:4px 12px;border-radius:999px;
+    color:var(--moss);border:1px solid #7FB06966;background:#7FB0691A;display:none;letter-spacing:.05em;
+  }
+  .step .badge.ok{display:block}
+  .desc{font-size:13.5px;color:var(--sub);margin:6px 0 16px;line-height:1.8}
+  .desc b{color:var(--brass)}
+
+  /* ============ 上传 ============ */
+  .fileBox{
+    border:1.5px dashed var(--line);border-radius:12px;padding:26px 18px;text-align:center;
+    cursor:pointer;transition:.2s;background:#1C1614;
+  }
+  .fileBox:hover,.fileBox:active{border-color:var(--brass);background:#241C17}
+  .fileBox.loaded{border-style:solid;border-color:var(--moss);background:#1B241A}
+  .fileBox strong{color:var(--brass);font-size:15.5px;letter-spacing:.03em}
+  .fileBox.loaded strong{color:var(--moss)}
+  .fileBox small{display:block;color:var(--sub);margin-top:7px;font-size:12.5px}
+  #fileInfo{margin-top:11px;font-size:13px;color:var(--sub);display:none}
+  #fileInfo b{color:var(--cream)}
+
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{
+    font:inherit;font-size:14.5px;color:var(--cream);background:var(--panel-2);
+    border:1px solid var(--line);border-radius:10px;padding:11px 20px;cursor:pointer;transition:.15s;
+  }
+  button:hover:not(:disabled){background:#362B26;border-color:#5A4941}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--brass);border-color:var(--brass);color:#17120F;font-weight:700}
+  .btn-primary:hover:not(:disabled){background:#F2C866;border-color:#F2C866}
+  .btn-big{font-size:16px;padding:14px 28px}
+  a button{display:inline-block;text-decoration:none}
+
+  /* ============ 麦克风 ============ */
+  .micState{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;
+    background:#1C1614;border:1px solid var(--line);font-size:14px;margin-bottom:16px;
+  }
+  .micState.ready{background:#1B241A;border-color:#7FB06955;color:#A9D99A}
+  .micState .dot{width:9px;height:9px;border-radius:50%;background:var(--sub);flex:none}
+  .micState.ready .dot{background:var(--moss);box-shadow:0 0 9px var(--moss)}
+
+  .meterBox{margin-bottom:16px}
+  .meterBox .cap{font-size:12.5px;color:var(--sub);margin-bottom:8px;line-height:1.7}
+  .meter{height:14px;background:#1C1614;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+  .meter i{
+    display:block;height:100%;width:0%;border-radius:7px;
+    background:linear-gradient(90deg,var(--moss),var(--brass) 70%,var(--ember));
+    transition:width .06s linear;
+  }
+
+  .deviceRow label{display:block;font-size:13px;color:var(--sub);margin-bottom:8px}
+  .deviceRow select{
+    width:100%;font-family:var(--sans);font-size:16px;color:var(--cream);  /* 16px：防 iOS 聚焦自动放大 */
+    background:#1C1614;border:1px solid var(--line);border-radius:10px;
+    padding:12px;cursor:pointer;outline:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23E9B949' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;
+  }
+  .deviceRow select:focus{border-color:var(--brass)}
+  .deviceRow select:disabled{opacity:.5;cursor:not-allowed}
+  .linkBtn{
+    background:none;border:none;color:var(--brass);padding:8px 0;font-size:13.5px;
+    text-decoration:underline;text-underline-offset:3px;border-radius:6px;
+  }
+  .linkBtn:hover:not(:disabled){background:none;color:#F2C866}
+  .devHint{font-size:12.5px;color:var(--sub);margin-top:7px;line-height:1.7}
+
+  .errBox{
+    display:none;background:#2E1613;border:1px solid #E5472C66;border-radius:12px;
+    padding:14px 16px;font-size:13.5px;line-height:1.9;color:#F2A79C;margin-top:14px;
+  }
+  .errBox b{color:var(--cream)}
+  .errBox ol{margin:6px 0 0 20px}
+
+  /* ============ 录音 ============ */
+  .recArea{text-align:center;padding:8px 0 2px}
+  #recordBtn{
+    width:112px;height:112px;border-radius:50%;background:#1C1614;
+    border:3px solid var(--ember);color:var(--ember);
+    font-size:16px;font-weight:700;line-height:1.3;padding:0;letter-spacing:.08em;
+    box-shadow:0 0 0 6px rgba(229,71,44,.08),0 10px 30px rgba(0,0,0,.4);
+  }
+  #recordBtn:hover:not(:disabled){background:#2A1512;border-color:#FF6A50;color:#FF6A50}
+  #recordBtn.recording{
+    background:var(--ember);border-color:#FF7B62;color:#FFF3F0;
+    animation:pulse 1.4s infinite;
+  }
+  #recordBtn.busy{border-color:var(--brass);color:var(--brass);font-size:13px;letter-spacing:0}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(229,71,44,.5)}
+    70%{box-shadow:0 0 0 24px rgba(229,71,44,0)}
+    100%{box-shadow:0 0 0 0 rgba(229,71,44,0)}
+  }
+  #timer{
+    font-family:var(--num);font-size:42px;letter-spacing:.06em;
+    margin-top:16px;font-weight:400;color:var(--cream);font-variant-numeric:tabular-nums;
+  }
+  #recState{color:var(--sub);font-size:13.5px;margin-top:6px;min-height:20px}
+  .switch{
+    display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--sub);
+    margin-top:16px;cursor:pointer;line-height:1.6;text-align:left;
+  }
+  .switch input{accent-color:var(--brass);width:16px;height:16px;flex:none}
+
+  /* ============ 混音 ============ */
+  .mix{display:grid;gap:18px}
+  .slider label{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px}
+  .slider label span{color:var(--sub)}
+  .slider label b{color:var(--brass);font-family:var(--num);font-weight:400;font-size:14.5px}
+  input[type=range]{
+    width:100%;height:6px;-webkit-appearance:none;appearance:none;
+    background:#1C1614;border:1px solid var(--line);border-radius:3px;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:var(--brass);cursor:pointer;border:3px solid var(--ink);
+    box-shadow:0 2px 8px #0008;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;background:var(--brass);
+    cursor:pointer;border:3px solid var(--ink);
+  }
+
+  /* ============ 成品 ============ */
+  #resultCard{display:none;border-color:#7FB06955}
+  audio{width:100%;margin:8px 0 16px;filter:invert(.92) hue-rotate(180deg)}
+  .okLine{color:var(--moss);font-size:13.5px;margin-bottom:12px;line-height:1.7}
+
+  /* 下载格式选择 */
+  .fmtRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .fmtLabel{font-size:13.5px;color:var(--sub)}
+  .seg{display:inline-flex;background:#1C1614;border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px}
+  .seg button{
+    border:none;background:none;padding:9px 17px;border-radius:7px;
+    font-size:13.5px;color:var(--sub);min-height:auto;
+  }
+  .seg button.on{background:var(--brass);color:#17120F;font-weight:700}
+  .seg button:hover:not(:disabled):not(.on){background:#362B26;color:var(--cream)}
+  .fmtTip{font-size:12px;color:var(--sub)}
+
+  .tips{
+    font-size:12.5px;color:var(--sub);line-height:2;
+    border-style:dashed;background:transparent;box-shadow:none;
+  }
+  .tips b{color:var(--brass)}
+
+  footer{
+    text-align:center;margin-top:30px;font-size:12px;color:var(--sub);letter-spacing:.1em;
+  }
+  footer .mark{
+    font-family:var(--serif);color:var(--brass);letter-spacing:.18em;
+    display:block;margin-bottom:8px;font-size:13.5px;
+  }
+
+  .spin{
+    display:inline-block;width:14px;height:14px;border:2px solid #17120F55;
+    border-top-color:#17120F;border-radius:50%;animation:spin .8s linear infinite;
+    vertical-align:-2px;margin-right:6px;
+  }
+  #recordBtn .spin,#recordBtn.busy .spin{border-color:#E9B94966;border-top-color:var(--brass)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ============ Toast ============ */
+  #toast{
+    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(20px);
+    background:var(--brass);color:#17120F;padding:13px 24px;border-radius:999px;
+    font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;
+    z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 30px #0009;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.ok{background:var(--moss)}
+  #toast.err{background:var(--ember);color:#FFF3F0}
+
+  /* ============ 手机适配 ============ */
+  @media (max-width:560px){
+    body{padding:26px 13px calc(44px + env(safe-area-inset-bottom))}
+    .card{padding:18px 16px;border-radius:14px}
+    h1{font-size:clamp(27px,8vw,34px)}
+    .sub{font-size:13.5px}
+    .wave{height:44px;gap:3px}
+    .wave i{width:3px}
+    .flow{gap:5px;margin:20px 0 18px}
+    .flow span{padding:5px 10px;font-size:11.5px}
+    #recordBtn{width:104px;height:104px}
+    #timer{font-size:38px}
+    button{padding:12px 18px;min-height:46px}   /* 触控目标不小于 46px */
+    .btn-big{padding:14px 22px}
+    .fileBox{padding:22px 14px}
+    .switch{margin-top:14px}
+    .step h2{font-size:17px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">阿文工作室 · 专属录音室</div>
+    <h1>阿文写歌<em>给你听</em></h1>
+    <p class="sub">戴上耳机，跟着伴奏唱 · 录完自动混音，直接下载</p>
+    <div class="wave off" id="heroWave" aria-hidden="true"></div>
+  </header>
+
+  <div class="flow" id="flow">
+    <span data-s="1"><b>01</b>上传伴奏</span>
+    <span data-s="2"><b>02</b>准备麦克风</span>
+    <span data-s="3"><b>03</b>开唱录音</span>
+    <span data-s="4"><b>04</b>下载成品</span>
+  </div>
+
+  <!-- 第一步：上传伴奏 -->
+  <div class="card" id="accCard">
+    <div class="step"><span class="num">01</span><h2>上传伴奏</h2><span class="badge" id="accBadge">✓ 已就绪</span></div>
+    <p class="desc">阿文发给你的伴奏文件，选进来就能跟着唱。</p>
+    <div class="fileBox" id="fileBox">
+      <strong id="fileBoxTitle">📄 点击选择伴奏文件</strong>
+      <small>MP3 / WAV / M4A 都可以，也能直接拖进来</small>
+      <input type="file" id="fileInput" accept="audio/*" hidden>
+    </div>
+    <div id="fileInfo"></div>
+    <div class="row" style="margin-top:13px">
+      <button id="previewBtn" disabled>▶ 试听伴奏</button>
+      <span id="accHint" style="font-size:12.5px;color:var(--sub)">还没有上传伴奏</span>
+    </div>
+    <div class="errBox" id="accErr"></div>
+  </div>
+
+  <!-- 第二步：麦克风 -->
+  <div class="card" id="micCard">
+    <div class="step"><span class="num">02</span><h2>准备麦克风</h2><span class="badge" id="micBadge">✓ 已就绪</span></div>
+    <p class="desc">点一下"开启麦克风"授权（只需一次），然后<b>对着麦克风说句话</b>——彩条跳动就说明一切正常。<b>请务必戴上耳机</b>。</p>
+
+    <div class="micState" id="micState"><span class="dot"></span><span id="micStateText">麦克风尚未开启</span></div>
+
+    <div class="row" id="micActionRow">
+      <button class="btn-big btn-primary" id="enableMicBtn">🎤 开启麦克风</button>
+      <span style="font-size:13px;color:var(--sub);line-height:1.7">浏览器会弹窗询问，<br>选"<b style="color:var(--cream)">允许</b>"即可</span>
+    </div>
+
+    <div class="meterBox" id="meterBox" style="display:none">
+      <div class="cap">🎤 说句话试试 —— 下面的彩条会跟着你的声音跳</div>
+      <div class="meter"><i id="meterBar"></i></div>
+    </div>
+
+    <div class="deviceRow" id="deviceRow">
+      <label for="deviceSel">录音音源（想用哪个麦克风就选哪个）</label>
+      <select id="deviceSel" disabled>
+        <option value="">系统默认麦克风</option>
+      </select>
+      <button class="linkBtn" id="refreshDevBtn">↻ 刷新设备列表</button>
+      <div class="devHint" id="devHint">开启麦克风后，这里会显示耳机麦、内置麦等全部设备</div>
+    </div>
+
+    <div class="errBox" id="micErr"></div>
+  </div>
+
+  <!-- 第三步：录音 -->
+  <div class="card" id="recCard">
+    <div class="step"><span class="num">03</span><h2>开唱</h2></div>
+    <p class="desc">点红色按钮开始，伴奏会同步播放并自动录进成品；唱完再点一下，自动混音。</p>
+    <div class="recArea">
+      <button id="recordBtn">开唱<br>录音</button>
+      <div id="timer">00:00</div>
+      <div id="recState">准备就绪</div>
+      <label class="switch"><input type="checkbox" id="monitorChk" checked>🎧 边唱边听到自己的声音（含混响）—— 必须戴耳机</label>
+    </div>
+    <div class="errBox" id="recErr"></div>
+  </div>
+
+  <!-- 混音 -->
+  <div class="card" id="mixCard">
+    <div class="step"><span class="num">♪</span><h2>混音调节</h2></div>
+    <p class="desc">随时可拖，实时生效。不确定就保持默认，效果已经调好。</p>
+    <div class="mix">
+      <div class="slider">
+        <label>人声音量 <b id="voiceVal">100%</b></label>
+        <input type="range" id="volVoice" min="0" max="200" value="100">
+      </div>
+      <div class="slider">
+        <label>人声混响（空间感） <b id="wetVal">35%</b></label>
+        <input type="range" id="volWet" min="0" max="100" value="35">
+      </div>
+      <div class="slider">
+        <label>伴奏音量 <b id="accVal">100%</b></label>
+        <input type="range" id="volAccomp" min="0" max="200" value="100">
+      </div>
+    </div>
+  </div>
+
+  <!-- 第四步：成品 -->
+  <div class="card" id="resultCard">
+    <div class="step"><span class="num">04</span><h2>下载成品</h2></div>
+    <div class="okLine" id="okLine">✓ 录制完成，已自动混音并保存在下方</div>
+    <audio id="resultAudio" controls></audio>
+    <div class="fmtRow">
+      <span class="fmtLabel">下载格式</span>
+      <div class="seg" id="fmtSeg">
+        <button data-f="wav" class="on">WAV 无损</button>
+        <button data-f="mp3">MP3 小体积</button>
+      </div>
+      <span class="fmtTip" id="fmtTip">WAV：音质无损，文件较大</span>
+    </div>
+    <div class="row">
+      <a id="downloadBtn" download="我的录音.wav"><button class="btn-big btn-primary" id="dlBtn">⬇ 下载 WAV 成品</button></a>
+      <button id="againBtn">↺ 再录一次</button>
+    </div>
+  </div>
+
+  <div class="card tips">
+    <b>小提示：</b><br>
+    1. 录音全程在你的设备上完成，声音<b>不会上传</b>到任何服务器，放心唱。<br>
+    2. 必须戴耳机：不戴耳机时喇叭声会被录进去，产生回声甚至啸叫。<br>
+    3. 录好后可以直接下载 MP3 或 WAV 格式的文件。<br>
+    4. 如果在微信里打开后无法录音，请点右上角"<b>···</b>"选择"<b>在浏览器打开</b>"再试。
+  </div>
+
+  <footer>
+    <span class="mark">阿文写歌给你听</span>
+    客户专属录歌页 · 声音只在你的设备上处理
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<script src="lame.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fileInput=$('fileInput'), fileBox=$('fileBox'), fileInfo=$('fileInfo'),
+        previewBtn=$('previewBtn'), accHint=$('accHint'), accErr=$('accErr'), accBadge=$('accBadge'),
+        enableMicBtn=$('enableMicBtn'), micState=$('micState'), micStateText=$('micStateText'),
+        micBadge=$('micBadge'), meterBox=$('meterBox'), meterBar=$('meterBar'),
+        deviceSel=$('deviceSel'), refreshDevBtn=$('refreshDevBtn'), devHint=$('devHint'),
+        micErr=$('micErr'),
+        recordBtn=$('recordBtn'), timerEl=$('timer'), recState=$('recState'), recErr=$('recErr'),
+        monitorChk=$('monitorChk'),
+        resultCard=$('resultCard'), resultAudio=$('resultAudio'),
+        downloadBtn=$('downloadBtn'), againBtn=$('againBtn'), okLine=$('okLine'),
+        dlBtn=$('dlBtn'), fmtSeg=$('fmtSeg'), fmtTip=$('fmtTip');
+
+  /* ============ 全局状态 ============ */
+  let ctx=null, impulse=null;
+  let accompBuf=null, accompName='';
+  let previewSrc=null;
+  const mic={ready:false, stream:null, source:null, analyser:null};
+  let recording=false, procNode=null, monitor=null, accompSrc=null;
+  let micChunks=[], recStart=0, timerId=null, meterRaf=null;
+  let resultUrl=null, wakeLock=null;
+  // 下载格式（WAV / MP3）
+  let renderedBuf=null, resultBase='我的录音', dlFmt='wav',
+      mp3Ready=false, mp3Url=null, mp3Busy=false;
+
+  const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||
+               (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+  /* ============ 通用 UI ============ */
+  let toastTimer=null;
+  function toast(msg,type=''){
+    const t=$('toast');
+    t.textContent=msg; t.className='show '+type;
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.className='',2800);
+  }
+  function showErr(el,html){ el.innerHTML=html; el.style.display='block'; }
+  function clearErr(el){ el.style.display='none'; }
+  function setFlow(n){
+    document.querySelectorAll('#flow span').forEach(s=>{
+      const i=+s.dataset.s;
+      s.className = i<n ? 'done' : (i===n ? 'on' : '');
+    });
+  }
+  function refreshFlow(){
+    if(resultCard.style.display==='block'){ setFlow(5); return; }
+    if(recording){ setFlow(3); return; }
+    if(accompBuf && mic.ready) setFlow(3);
+    else if(accompBuf || mic.ready) setFlow(accompBuf ? 2 : 1);
+    else setFlow(1);
+  }
+
+  function getCtx(){
+    if(!ctx){
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      impulse=makeImpulse(ctx,2.6,2.4);
+    }
+    return ctx;
+  }
+  function makeImpulse(c,dur,decay){
+    const rate=c.sampleRate, len=Math.floor(rate*dur), imp=c.createBuffer(2,len,rate);
+    for(let ch=0;ch<2;ch++){
+      const d=imp.getChannelData(ch);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
+    }
+    return imp;
+  }
+  const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+
+  /* ============ 签名声波（品牌区实时波形） ============ */
+  const heroWave=$('heroWave');
+  const BARS=44, waveBars=[];
+  for(let i=0;i<BARS;i++){ const b=document.createElement('i'); heroWave.appendChild(b); waveBars.push(b); }
+  let freqData=null;
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function waveLoop(t){
+    requestAnimationFrame(waveLoop);
+    const an=mic.analyser;
+    if(an){
+      if(!freqData||freqData.length!==an.frequencyBinCount) freqData=new Uint8Array(an.frequencyBinCount);
+      an.getByteFrequencyData(freqData);
+    }
+    for(let i=0;i<BARS;i++){
+      let h;
+      if(reduceMotion){ h=10; }
+      else if(an){
+        const idx=Math.floor((i/BARS)*freqData.length*0.72);
+        h=5+(freqData[idx]/255)*40;
+      }else{
+        h=6+(Math.sin(t/760+i*0.42)+1)*6;   // 待机时的轻微呼吸
+      }
+      waveBars[i].style.height=h.toFixed(1)+'px';
+    }
+  }
+  requestAnimationFrame(waveLoop);
+
+  /* ============ 第一步：伴奏 ============ */
+  fileBox.addEventListener('click',()=>fileInput.click());
+  fileBox.addEventListener('dragover',e=>{e.preventDefault();fileBox.style.borderColor='var(--brass)';});
+  fileBox.addEventListener('dragleave',()=>fileBox.style.borderColor='');
+  fileBox.addEventListener('drop',e=>{
+    e.preventDefault(); fileBox.style.borderColor='';
+    if(e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change',e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); });
+
+  async function loadFile(f){
+    clearErr(accErr);
+    try{
+      const c=getCtx();
+      const buf=await f.arrayBuffer();
+      accompBuf=await c.decodeAudioData(buf);
+      accompName=f.name;
+      fileBox.classList.add('loaded');
+      $('fileBoxTitle').textContent='✓ 伴奏已就绪，点"试听"检查一下';
+      fileInfo.style.display='block';
+      fileInfo.innerHTML=`<b>${f.name}</b> · 时长 ${fmt(accompBuf.duration)}`;
+      previewBtn.disabled=false;
+      accHint.textContent='想换一首？重新点击选文件即可';
+      accBadge.className='badge ok';
+      toast('伴奏上传成功','ok');
+      refreshFlow();
+    }catch(err){
+      showErr(accErr,'<b>这个文件读不出来</b><br>请确认是 MP3 / WAV / M4A 音频文件，再重新选择一次。');
+    }
+  }
+
+  previewBtn.addEventListener('click',async ()=>{
+    if(!accompBuf) return;
+    const c=getCtx(); await c.resume();
+    if(previewSrc){ stopPreview(); return; }
+    const s=c.createBufferSource(); s.buffer=accompBuf;
+    const g=c.createGain(); g.gain.value=$('volAccomp').value/100;
+    s.connect(g).connect(c.destination);
+    s.onended=()=>{ if(previewSrc===s){previewSrc=null;previewBtn.textContent='▶ 试听伴奏';} };
+    s.start(); previewSrc=s;
+    previewBtn.textContent='■ 停止试听';
+  });
+  function stopPreview(){
+    if(previewSrc){ try{previewSrc.stop();}catch(e){} previewSrc=null; }
+    previewBtn.textContent='▶ 试听伴奏';
+  }
+
+  /* ============ 第二步：麦克风 ============ */
+  function friendlyMicError(e){
+    const n=e&&e.name;
+    if(n==='NotAllowedError'||n==='PermissionDeniedError')
+      return '<b>还没有允许使用麦克风</b><br>开启方法：<ol>'+
+        '<li>点地址栏<b>左边的锁形 / 权限图标</b></li>'+
+        '<li>找到"<b>麦克风</b>"，选"<b>允许</b>"</li>'+
+        '<li>回到本页，再点一次"开启麦克风"</li></ol>'+
+        '（部分手机浏览器改完权限需要刷新页面）';
+    if(n==='NotFoundError'||n==='DevicesNotFoundError')
+      return '<b>没有检测到任何麦克风</b><br>请检查：<ol>'+
+        '<li>耳机是否插到底</li>'+
+        '<li>换一个接口 / USB 口再试</li>'+
+        '<li>系统声音设置里该设备是否被禁用</li></ol>处理好后点"刷新设备列表"。';
+    if(n==='NotReadableError'||n==='TrackStartError')
+      return '<b>麦克风被其他程序占用了</b><br>请关闭微信语音、腾讯会议、其他录音软件，再重试。';
+    if(n==='OverconstrainedError')
+      return '<b>所选录音设备已断开</b><br>请点"刷新设备列表"，重新选择一个设备。';
+    return '<b>麦克风开启失败</b><br>'+((e&&e.message)||'未知错误')+'<br>请刷新页面后重试。';
+  }
+
+  async function ensureMic(){
+    const c=getCtx(); await c.resume();
+    const want=deviceSel.value;
+    if(mic.stream){
+      const cur=mic.stream.getAudioTracks()[0].getSettings().deviceId||'';
+      if(!want||want===cur) return;
+      stopMicTracks();
+    }
+    const constraints={audio:Object.assign(
+      {echoCancellation:false,noiseSuppression:false,autoGainControl:false},
+      want?{deviceId:{exact:want}}:{}
+    )};
+    let stream;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia(constraints);
+    }catch(e){
+      showErr(micErr,friendlyMicError(e));
+      toast('麦克风开启失败，请看下方说明','err');
+      throw e;
+    }
+    clearErr(micErr);
+    stopMicTracks();
+    mic.stream=stream;
+    mic.source=c.createMediaStreamSource(stream);
+    mic.analyser=c.createAnalyser(); mic.analyser.fftSize=256;
+    const sink=c.createGain(); sink.gain.value=0;
+    mic.source.connect(mic.analyser).connect(sink).connect(c.destination);
+    mic.ready=true;
+    heroWave.classList.remove('off');
+    onMicReady();
+    startMeter();
+    await refreshDevices(true);
+    // 下拉框回显当前实际使用的设备
+    const cur=stream.getAudioTracks()[0].getSettings().deviceId||'';
+    if(cur&&[...deviceSel.options].some(o=>o.value===cur)) deviceSel.value=cur;
+  }
+
+  function stopMicTracks(){
+    if(mic.stream){ mic.stream.getTracks().forEach(t=>t.stop()); mic.stream=null; }
+    if(mic.source){ try{mic.source.disconnect();}catch(e){} mic.source=null; }
+    mic.analyser=null;
+    stopMeter();
+    mic.ready=false;
+    heroWave.classList.add('off');
+    onMicOff();
+  }
+
+  function onMicReady(){
+    micState.className='micState ready';
+    const label=(mic.stream.getAudioTracks()[0].label)||'默认麦克风';
+    micStateText.textContent='麦克风已就绪：'+label;
+    micBadge.className='badge ok';
+    enableMicBtn.style.display='none';
+    $('micActionRow').querySelector('span').style.display='none';
+    deviceSel.disabled=false;
+    meterBox.style.display='block';
+    devHint.textContent='唱之前可以在这里切换不同麦克风';
+    refreshFlow();
+  }
+  function onMicOff(){
+    micState.className='micState';
+    micStateText.textContent='麦克风尚未开启';
+    micBadge.className='badge';
+    enableMicBtn.style.display='';
+    $('micActionRow').querySelector('span').style.display='';
+    deviceSel.disabled=true;
+    meterBox.style.display='none';
+  }
+
+  function startMeter(){
+    stopMeter();
+    const data=new Uint8Array(mic.analyser.fftSize);
+    const tick=()=>{
+      if(!mic.analyser) return;
+      mic.analyser.getByteTimeDomainData(data);
+      let sum=0;
+      for(let i=0;i<data.length;i++){ const v=(data[i]-128)/128; sum+=v*v; }
+      const rms=Math.sqrt(sum/data.length);
+      meterBar.style.width=Math.min(100,Math.round(rms*4*100))+'%';
+      meterRaf=requestAnimationFrame(tick);
+    };
+    meterRaf=requestAnimationFrame(tick);
+  }
+  function stopMeter(){ if(meterRaf) cancelAnimationFrame(meterRaf); meterRaf=null; }
+
+  enableMicBtn.addEventListener('click',async ()=>{
+    enableMicBtn.disabled=true;
+    enableMicBtn.innerHTML='<span class="spin"></span>正在开启…';
+    try{ await ensureMic(); toast('麦克风已开启，说句话试试彩条会不会跳','ok'); }
+    catch(e){} finally{
+      enableMicBtn.disabled=false;
+      if(!mic.ready) enableMicBtn.textContent='🎤 再试一次开启麦克风';
+    }
+  });
+
+  deviceSel.addEventListener('change',async ()=>{
+    if(recording) return;
+    try{ await ensureMic(); toast('已切换录音设备','ok'); }catch(e){}
+  });
+
+  refreshDevBtn.addEventListener('click',async ()=>{
+    clearErr(micErr);
+    if(!mic.ready){
+      // 没授权时浏览器不给设备列表 → 直接引导去授权
+      toast('先开启麦克风，才能看到设备名称');
+      enableMicBtn.click();
+      return;
+    }
+    refreshDevBtn.disabled=true;
+    refreshDevBtn.textContent='正在刷新…';
+    try{
+      await navigator.mediaDevices.enumerateDevices();
+      await refreshDevices(true);
+      toast('设备列表已刷新','ok');
+    }finally{
+      refreshDevBtn.disabled=false;
+      refreshDevBtn.textContent='↻ 刷新设备列表';
+    }
+  });
+
+  async function refreshDevices(keep){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices) return;
+    const prev=keep?deviceSel.value:'';
+    const devs=await navigator.mediaDevices.enumerateDevices();
+    const mics=devs.filter(d=>d.kind==='audioinput');
+    deviceSel.innerHTML='<option value="">系统默认麦克风</option>';
+    mics.forEach((d,i)=>{
+      const o=document.createElement('option');
+      o.value=d.deviceId;
+      o.textContent=d.label||`麦克风 ${i+1}`;
+      deviceSel.appendChild(o);
+    });
+    if(prev&&[...deviceSel.options].some(o=>o.value===prev)) deviceSel.value=prev;
+    if(mic.ready) devHint.textContent=`检测到 ${mics.length} 个录音设备，唱之前可随时切换`;
+  }
+  if(navigator.mediaDevices&&navigator.mediaDevices.devicechange){
+    navigator.mediaDevices.devicechange.addEventListener('devicechange',()=>{
+      if(mic.ready){ refreshDevices(true); toast('检测到设备变化，列表已更新'); }
+    });
+  }
+
+  /* ============ 监听链（录音时的实时混响） ============ */
+  function buildMonitor(c){
+    const inG=c.createGain(), dry=c.createGain(), wet=c.createGain();
+    const conv=c.createConvolver(); conv.buffer=impulse;
+    const bus=c.createGain();
+    mic.source.connect(inG);
+    inG.connect(dry).connect(bus);
+    inG.connect(conv); conv.connect(wet).connect(bus);
+    bus.connect(c.destination);
+    return {inG,dry,wet};
+  }
+  function applyMonitor(){
+    if(!monitor) return;
+    const w=$('volWet').value/100, v=$('volVoice').value/100;
+    monitor.inG.gain.value=monitorChk.checked?v:0;
+    monitor.dry.gain.value=1-w;
+    monitor.wet.gain.value=w*1.4;
+  }
+
+  /* ============ 屏幕常亮（手机录音必备） ============ */
+  async function lockScreen(){
+    try{ if('wakeLock' in navigator) wakeLock=await navigator.wakeLock.request('screen'); }catch(e){}
+  }
+  function unlockScreen(){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; } }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'&&recording) lockScreen();
+  });
+
+  /* ============ 第三步：录音 ============ */
+  recordBtn.addEventListener('click',()=>recording?stopRecording():startRecording());
+
+  async function startRecording(){
+    clearErr(recErr); stopPreview();
+    recordBtn.disabled=true;
+    recordBtn.innerHTML='<span class="spin"></span>';
+    try{
+      await ensureMic();
+    }catch(e){
+      recordBtn.disabled=false;
+      recordBtn.innerHTML='开唱<br>录音';
+      $('micCard').scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    const c=getCtx(); await c.resume();
+
+    micChunks=[];
+    procNode=c.createScriptProcessor(4096,1,1);
+    procNode.onaudioprocess=e=>{ if(recording) micChunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+    const mute=c.createGain(); mute.gain.value=0;
+    mic.source.connect(procNode).connect(mute).connect(c.destination);
+
+    monitor=buildMonitor(c); applyMonitor();
+
+    if(accompBuf){
+      accompSrc=c.createBufferSource(); accompSrc.buffer=accompBuf;
+      const g=c.createGain(); g.gain.value=$('volAccomp').value/100;
+      accompSrc.connect(g).connect(c.destination);
+      accompSrc.start();
+    }
+
+    recording=true;
+    recStart=c.currentTime;
+    recordBtn.disabled=false;
+    recordBtn.classList.add('recording');
+    recordBtn.innerHTML='停止<br>录音';
+    recState.textContent='录音中…唱完点按钮停止';
+    deviceSel.disabled=true;
+    refreshDevBtn.disabled=true;
+    lockScreen();
+    timerId=setInterval(()=>{ timerEl.textContent=fmt(c.currentTime-recStart); },200);
+    refreshFlow();
+    toast('已开始录音，唱吧！','ok');
+    $('recCard').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  async function stopRecording(){
+    recording=false;
+    const c=getCtx();
+    const elapsed=Math.max(c.currentTime-recStart,0.1);
+    clearInterval(timerId);
+    unlockScreen();
+
+    if(accompSrc){ try{accompSrc.stop();}catch(e){} accompSrc=null; }
+    if(procNode){ procNode.onaudioprocess=null; try{procNode.disconnect();}catch(e){} procNode=null; }
+    if(monitor){ try{monitor.inG.disconnect();monitor.dry.disconnect();monitor.wet.disconnect();}catch(e){} monitor=null; }
+
+    recordBtn.classList.remove('recording');
+    recordBtn.classList.add('busy');
+    recordBtn.disabled=true;
+    recordBtn.innerHTML='<span class="spin"></span>混音中';
+    recState.textContent='正在自动混音，请稍候…';
+    deviceSel.disabled=false;
+    refreshDevBtn.disabled=false;
+
+    let total=0; micChunks.forEach(a=>total+=a.length);
+    const micBuf=c.createBuffer(1,Math.max(total,1),c.sampleRate);
+    const ch=micBuf.getChannelData(0);
+    let off=0; micChunks.forEach(a=>{ch.set(a,off);off+=a.length;});
+    micChunks=[];
+
+    try{
+      await renderMix(micBuf,elapsed);
+      timerEl.textContent='00:00';
+      recState.textContent='完成！可试听、下载，或点"再录一次"';
+      okLine.textContent='✓ 录制完成，已自动混音并保存在下方（可直接点下载）';
+      toast('录制完成，成品已就绪','ok');
+    }catch(e){
+      recState.textContent='混音失败，请重试';
+      showErr(recErr,'<b>混音出错了</b><br>请再录一次；若反复失败，请刷新页面。');
+    }finally{
+      recordBtn.disabled=false;
+      recordBtn.classList.remove('busy');
+      recordBtn.innerHTML='开唱<br>录音';
+      refreshFlow();
+    }
+  }
+
+  /* ============ 离线混音渲染 ============ */
+  async function renderMix(micBuf,elapsed){
+    const sr=ctx.sampleRate;
+    const len=Math.max(Math.ceil(elapsed*sr),micBuf.length,sr);
+    const off=new OfflineAudioContext(2,len,sr);
+    const vAcc=$('volAccomp').value/100, vVoice=$('volVoice').value/100, w=$('volWet').value/100;
+
+    if(accompBuf){
+      const s=off.createBufferSource(); s.buffer=accompBuf;
+      const g=off.createGain(); g.gain.value=vAcc;
+      s.connect(g).connect(off.destination); s.start(0);
+    }
+    const v=off.createBufferSource(); v.buffer=micBuf;
+    const vg=off.createGain(); vg.gain.value=vVoice;
+    const dry=off.createGain(); dry.gain.value=1-w;
+    const wetG=off.createGain(); wetG.gain.value=w*1.4;
+    const conv=off.createConvolver(); conv.buffer=impulse;
+    v.connect(vg);
+    vg.connect(dry).connect(off.destination);
+    vg.connect(conv); conv.connect(wetG).connect(off.destination);
+    v.start(0);
+
+    const rendered=await off.startRendering();
+    renderedBuf=rendered;
+    const blob=encodeWav(rendered);
+    if(resultUrl) URL.revokeObjectURL(resultUrl);
+    if(mp3Url){ URL.revokeObjectURL(mp3Url); mp3Url=null; }
+    mp3Ready=false;
+    resultUrl=URL.createObjectURL(blob);
+    resultAudio.src=resultUrl;
+    resultBase=accompName?accompName.replace(/\.[^.]+$/,'')+'_录制':'我的录音';
+    setFormat('wav');                       // 新录音默认回到 WAV
+    downloadBtn.href=resultUrl;
+    downloadBtn.download=resultBase+'.wav';
+    resultCard.style.display='block';
+    resultCard.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  function encodeWav(buf){
+    const numCh=buf.numberOfChannels, sr=buf.sampleRate, len=buf.length;
+    const bytes=44+len*numCh*2;
+    const ab=new ArrayBuffer(bytes), v=new DataView(ab);
+    const wStr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+    wStr(0,'RIFF'); v.setUint32(4,bytes-8,true); wStr(8,'WAVE');
+    wStr(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true);
+    v.setUint16(22,numCh,true); v.setUint32(24,sr,true);
+    v.setUint32(28,sr*numCh*2,true); v.setUint16(32,numCh*2,true);
+    v.setUint16(34,16,true); wStr(36,'data'); v.setUint32(40,len*numCh*2,true);
+    const chans=[]; for(let c=0;c<numCh;c++) chans.push(buf.getChannelData(c));
+    let o=44;
+    for(let i=0;i<len;i++) for(let c=0;c<numCh;c++){
+      let s=Math.max(-1,Math.min(1,chans[c][i]));
+      v.setInt16(o,s<0?s*0x8000:s*0x7FFF,true); o+=2;
+    }
+    return new Blob([ab],{type:'audio/wav'});
+  }
+
+  /* ============ 滑杆联动 ============ */
+  [['volVoice','voiceVal'],['volWet','wetVal'],['volAccomp','accVal']].forEach(([id,lab])=>{
+    $(id).addEventListener('input',()=>{
+      $(lab).textContent=$(id).value+'%';
+      applyMonitor();
+    });
+  });
+  monitorChk.addEventListener('change',()=>{
+    applyMonitor();
+    toast(monitorChk.checked?'已开启监听（请戴耳机）':'已关闭监听');
+  });
+
+  /* ============ 下载 / 重录 ============ */
+  /* ============ 下载格式：WAV / MP3 ============ */
+  function setFormat(f){
+    dlFmt=f;
+    fmtSeg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.f===f));
+    fmtTip.textContent = f==='wav'
+      ? 'WAV：音质无损，文件较大'
+      : 'MP3：体积小，方便微信发送';
+    dlBtn.textContent = f==='wav' ? '⬇ 下载 WAV 成品' : '⬇ 下载 MP3 成品';
+    downloadBtn.download = resultBase + (f==='wav'?'.wav':'.mp3');
+  }
+
+  fmtSeg.addEventListener('click', e=>{
+    const b=e.target.closest('button[data-f]');
+    if(!b||mp3Busy) return;
+    setFormat(b.dataset.f);
+  });
+
+  // Float32 → Int16（lamejs 要求）
+  function toInt16(f){
+    const out=new Int16Array(f.length);
+    for(let i=0;i<f.length;i++){
+      const s=Math.max(-1,Math.min(1,f[i]));
+      out[i]=s<0?s*0x8000:s*0x7FFF;
+    }
+    return out;
+  }
+
+  // 分块编码，定期让出主线程，保证按钮转圈不卡死
+  async function encodeMp3(buf){
+    const ch=buf.numberOfChannels, sr=buf.sampleRate, len=buf.length;
+    const enc=new lamejs.Mp3Encoder(ch, sr, 192);
+    const l=toInt16(buf.getChannelData(0));
+    const r=ch>1?toInt16(buf.getChannelData(1)):null;
+    const parts=[], block=1152;
+    let n=0;
+    for(let i=0;i<len;i+=block){
+      const lb=l.subarray(i,i+block);
+      const d=r ? enc.encodeBuffer(lb, r.subarray(i,i+block)) : enc.encodeBuffer(lb);
+      if(d.length) parts.push(d);
+      if(++n%200===0) await new Promise(res=>setTimeout(res,0));   // 让 UI 喘口气
+    }
+    const end=enc.flush();
+    if(end.length) parts.push(end);
+    return new Blob(parts,{type:'audio/mpeg'});
+  }
+
+  downloadBtn.addEventListener('click', async e=>{
+    // —— MP3 且还没编码：拦截下载，先编码再自动重新点击 ——
+    if(dlFmt==='mp3' && !mp3Ready){
+      e.preventDefault();
+      if(mp3Busy) return;
+      if(!window.lamejs){ toast('MP3 组件未加载，请刷新页面后重试','err'); return; }
+      if(!renderedBuf){ return; }
+      const sr=renderedBuf.sampleRate;
+      if(sr>48000||sr<8000){ toast('当前设备采样率不支持 MP3 编码，请改用 WAV 下载','err'); return; }
+      mp3Busy=true;
+      dlBtn.disabled=true;
+      dlBtn.innerHTML='<span class="spin"></span>MP3 编码中…';
+      await new Promise(res=>setTimeout(res,40));    // 让转圈先画出来
+      try{
+        const blob=await encodeMp3(renderedBuf);
+        if(mp3Url) URL.revokeObjectURL(mp3Url);
+        mp3Url=URL.createObjectURL(blob);
+        downloadBtn.href=mp3Url;
+        downloadBtn.download=resultBase+'.mp3';
+        mp3Ready=true;
+        toast('MP3 编码完成，已开始下载','ok');
+        downloadBtn.click();                         // 带上新地址重新走一遍默认下载
+      }catch(err){
+        toast('MP3 编码失败，请改用 WAV 下载','err');
+      }finally{
+        mp3Busy=false;
+        dlBtn.disabled=false;
+        setFormat(dlFmt);
+      }
+      return;
+    }
+    // —— WAV 或已编码好的 MP3：直接下载 ——
+    toast(
+      isIOS?'已开始下载；若没反应，请长按上方播放器选"存储到文件"'
+           :'已开始下载，请查看浏览器下载记录','ok'
+    );
+  });
+  againBtn.addEventListener('click',()=>{
+    resultCard.style.display='none';
+    resultAudio.pause();
+    recState.textContent='准备就绪';
+    $('recCard').scrollIntoView({behavior:'smooth',block:'center'});
+    refreshFlow();
+  });
+
+  /* ============ 启动 ============ */
+  if(!navigator.mediaDevices||!window.AudioContext){
+    showErr(micErr,'<b>当前浏览器不支持录音</b><br>请换最新版 Chrome / Safari / Edge 打开本页面。');
+    recordBtn.disabled=true;
+  }
+  refreshFlow();
+})();
+</script>
+</body>
+</html>
